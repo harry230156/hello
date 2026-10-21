@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DentCare - Dental Clinic Management System</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                        },
+                        tealbrand: {
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .tooth-btn { transition: all 0.2s ease-in-out; }
+        .tooth-btn:hover { transform: scale(1.1); }
+        .tooth-btn.selected { ring: 2px; ring-color: #0284c7; font-weight: bold; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col md:flex-row">
+
+    <!-- Navigation Sidebar -->
+    <aside class="w-full md:w-64 bg-slate-900 text-white flex-shrink-0">
+        <div class="p-5 flex items-center justify-between md:justify-start space-x-3 border-b border-slate-800">
+            <div class="bg-gradient-to-tr from-brand-500 to-tealbrand-500 p-2.5 rounded-xl text-white">
+                <i class="fa-solid fa-tooth text-2xl"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-lg leading-tight">DentCare</h1>
+                <p class="text-xs text-slate-400">Clinic Management</p>
+            </div>
+        </div>
+
+        <nav class="p-4 space-y-1">
+            <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-link w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium bg-brand-600 text-white transition">
+                <i class="fa-solid fa-chart-pie w-5"></i>
+                <span>Dashboard</span>
+            </button>
+            <button onclick="switchTab('patients')" id="nav-patients" class="nav-link w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                <i class="fa-solid fa-user-group w-5"></i>
+                <span>Patients</span>
+            </button>
+            <button onclick="switchTab('appointments')" id="nav-appointments" class="nav-link w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                <i class="fa-solid fa-calendar-check w-5"></i>
+                <span>Appointments</span>
+            </button>
+            <button onclick="switchTab('odontogram')" id="nav-odontogram" class="nav-link w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                <i class="fa-solid fa-teeth w-5"></i>
+                <span>Dental Charting</span>
+            </button>
+            <button onclick="switchTab('billing')" id="nav-billing" class="nav-link w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                <i class="fa-solid fa-file-invoice-dollar w-5"></i>
+                <span>Treatments & Billing</span>
+            </button>
+        </nav>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 p-4 md:p-8 overflow-y-auto">
+        
+        <!-- Header Bar -->
+        <header class="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4 border-b pb-4">
+            <div>
+                <h2 id="page-title" class="text-2xl font-bold text-slate-800">Dashboard</h2>
+                <p id="page-subtitle" class="text-sm text-slate-500">Overview of clinic status, today's schedule, and pending payments.</p>
+            </div>
+            <div class="flex items-center space-x-3">
+                <button onclick="openAppointmentModal()" class="bg-brand-600 hover:bg-brand-700 text-white px-4 py-2.5 rounded-lg text-sm font-medium shadow-sm transition flex items-center space-x-2">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>Book Appointment</span>
+                </button>
+                <button onclick="openPatientModal()" class="bg-tealbrand-500 hover:bg-tealbrand-600 text-white px-4 py-2.5 rounded-lg text-sm font-medium shadow-sm transition flex items-center space-x-2">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span>New Patient</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Dynamic Sections -->
+
+        <!-- DASHBOARD TAB -->
+        <section id="tab-dashboard" class="space-y-6">
+            <!-- Key Metrics -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Patients</p>
+                        <h3 id="stat-patients" class="text-2xl font-bold text-slate-800 mt-1">0</h3>
+                    </div>
+                    <div class="p-3 bg-brand-50 text-brand-600 rounded-lg">
+                        <i class="fa-solid fa-users text-xl"></i>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Today's Visits</p>
+                        <h3 id="stat-today-appointments" class="text-2xl font-bold text-slate-800 mt-1">0</h3>
+                    </div>
+                    <div class="p-3 bg-teal-50 text-tealbrand-500 rounded-lg">
+                        <i class="fa-solid fa-calendar-day text-xl"></i>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Pending Income</p>
+                        <h3 id="stat-pending-payments" class="text-2xl font-bold text-amber-600 mt-1">$0</h3>
+                    </div>
+                    <div class="p-3 bg-amber-50 text-amber-600 rounded-lg">
+                        <i class="fa-solid fa-clock-rotate-left text-xl"></i>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Earnings</p>
+                        <h3 id="stat-total-earnings" class="text-2xl font-bold text-emerald-600 mt-1">$0</h3>
+                    </div>
+                    <div class="p-3 bg-emerald-50 text-emerald-600 rounded-lg">
+                        <i class="fa-solid fa-sack-dollar text-xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard Content Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Today's Schedule -->
+                <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+                    <div class="flex items-center justify-between mb-4">
+                        <h4 class="font-bold text-slate-800">Today's Appointments</h4>
+                        <span id="today-date-badge" class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full font-medium"></span>
+                    </div>
+                    <div id="dashboard-today-list" class="space-y-3">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Recent Registrations -->
+                <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+                    <div class="flex items-center justify-between mb-4">
+                        <h4 class="font-bold text-slate-800">Recently Registered Patients</h4>
+                        <button onclick="switchTab('patients')" class="text-xs text-brand-600 font-semibold hover:underline">View All</button>
+                    </div>
+                    <div id="dashboard-patients-list" class="space-y-3">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PATIENTS TAB -->
+        <section id="tab-patients" class="space-y-6 hidden">
+            <!-- Search and Controls -->
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                <div class="relative w-full sm:w-80">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400"></i>
+                    <input type="text" id="patient-search" oninput="renderPatients()" placeholder="Search patients by name or phone..." class="w-full pl-9 pr-4 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+                <button onclick="openPatientModal()" class="w-full sm:w-auto bg-brand-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-brand-700">
+                    <i class="fa-solid fa-plus mr-1"></i> Add Patient
+                </button>
+            </div>
+
+            <!-- Patient Table -->
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                        <tr>
+                            <th class="p-4 font-semibold">Patient Name</th>
+                            <th class="p-4 font-semibold">Contact</th>
+                            <th class="p-4 font-semibold">Age / Gender</th>
+                            <th class="p-4 font-semibold">Medical History</th>
+                            <th class="p-4 font-semibold">Last Visit</th>
+                            <th class="p-4 font-semibold text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="patients-table-body" class="divide-y divide-slate-100">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- APPOINTMENTS TAB -->
+        <section id="tab-appointments" class="space-y-6 hidden">
+            <!-- Filter Bar -->
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+                    <div class="relative w-full sm:w-64">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400"></i>
+                        <input type="text" id="appointment-search" oninput="renderAppointments()" placeholder="Search by patient..." class="w-full pl-9 pr-4 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <select id="appointment-status-filter" onchange="renderAppointments()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        <option value="All">All Statuses</option>
+                        <option value="Confirmed">Confirmed</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Completed">Completed</option>
+                        <option value="Cancelled">Cancelled</option>
+                    </select>
+                </div>
+                <button onclick="openAppointmentModal()" class="w-full sm:w-auto bg-brand-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-brand-700">
+                    <i class="fa-solid fa-plus mr-1"></i> New Appointment
+                </button>
+            </div>
+
+            <!-- Appointments List -->
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                        <tr>
+                            <th class="p-4 font-semibold">Patient</th>
+                            <th class="p-4 font-semibold">Dentist</th>
+                            <th class="p-4 font-semibold">Date & Time</th>
+                            <th class="p-4 font-semibold">Treatment</th>
+                            <th class="p-4 font-semibold">Status</th>
+                            <th class="p-4 font-semibold text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="appointments-table-body" class="divide-y divide-slate-100">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ODONTOGRAM TAB -->
+        <section id="tab-odontogram" class="space-y-6 hidden">
+            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-6">
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-4 border-b pb-4">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-800">Interactive Dental Odontogram</h3>
+                        <p class="text-xs text-slate-500">Select a patient and click on teeth to log conditions/treatment notes.</p>
+                    </div>
+                    <div class="w-full sm:w-64">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Select Patient</label>
+                        <select id="odontogram-patient-select" onchange="loadPatientOdontogram()" class="w-full border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-brand-500">
+                            <!-- Populated dynamically -->
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Upper Arch -->
+                <div>
+                    <h4 class="text-center font-semibold text-xs text-slate-400 tracking-wider uppercase mb-3">Upper Jaw (Teeth 1-16)</h4>
+                    <div id="upper-teeth" class="grid grid-cols-8 sm:grid-cols-16 gap-2 justify-items-center">
+                        <!-- Teeth 1 to 16 generated by JS -->
+                    </div>
+                </div>
+
+                <!-- Lower Arch -->
+                <div class="pt-4 border-t border-slate-100">
+                    <h4 class="text-center font-semibold text-xs text-slate-400 tracking-wider uppercase mb-3">Lower Jaw (Teeth 17-32)</h4>
+                    <div id="lower-teeth" class="grid grid-cols-8 sm:grid-cols-16 gap-2 justify-items-center">
+                        <!-- Teeth 17 to 32 generated by JS -->
+                    </div>
+                </div>
+
+                <!-- Tooth Condition Details Box -->
+                <div id="tooth-details-box" class="bg-slate-50 p-4 rounded-xl border border-slate-200 mt-6 hidden">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="font-bold text-slate-800" id="selected-tooth-title">Tooth Details</h4>
+                        <span id="selected-tooth-status" class="text-xs px-2 py-1 rounded bg-slate-200 text-slate-700 font-medium">Healthy</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Condition/Status</label>
+                            <select id="tooth-condition" class="w-full border border-slate-300 rounded-lg p-2 text-sm">
+                                <option value="Healthy">Healthy</option>
+                                <option value="Cavity">Cavity / Decay</option>
+                                <option value="Filled">Filled</option>
+                                <option value="Crown">Crown Needed/Installed</option>
+                                <option value="Missing">Missing / Extracted</option>
+                                <option value="Root Canal">Root Canal Needed</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Notes / Procedure Remarks</label>
+                            <input type="text" id="tooth-notes" placeholder="e.g. Mild pain, sensitive to cold" class="w-full border border-slate-300 rounded-lg p-2 text-sm">
+                        </div>
+                    </div>
+                    <button onclick="saveToothDetails()" class="mt-4 bg-brand-600 text-white text-sm font-medium px-4 py-2 rounded-lg hover:bg-brand-700">
+                        Save Tooth Record
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- BILLING TAB -->
+        <section id="tab-billing" class="space-y-6 hidden">
+            <!-- Filter and Log Action -->
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                <div class="relative w-full sm:w-80">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400"></i>
+                    <input type="text" id="billing-search" oninput="renderTreatments()" placeholder="Search by patient or treatment..." class="w-full pl-9 pr-4 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+                <button onclick="openTreatmentModal()" class="w-full sm:w-auto bg-brand-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-brand-700">
+                    <i class="fa-solid fa-receipt mr-1"></i> Record Treatment & Bill
+                </button>
+            </div>
+
+            <!-- Billing Table -->
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                        <tr>
+                            <th class="p-4 font-semibold">Patient</th>
+                            <th class="p-4 font-semibold">Treatment Procedure</th>
+                            <th class="p-4 font-semibold">Date</th>
+                            <th class="p-4 font-semibold">Cost ($)</th>
+                            <th class="p-4 font-semibold">Payment Status</th>
+                            <th class="p-4 font-semibold text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="treatments-table-body" class="divide-y divide-slate-100">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODALS -->
+
+    <!-- Patient Modal -->
+    <div id="patient-modal" class="fixed inset-0 bg-slate-900/50 hidden backdrop-blur-sm flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-xl max-w-md w-full p-6 shadow-xl">
+            <div class="flex justify-between items-center mb-4">
+                <h3 id="patient-modal-title" class="text-lg font-bold text-slate-800">Add New Patient</h3>
+                <button onclick="closeModal('patient-modal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <form id="patient-form" onsubmit="handlePatientSubmit(event)" class="space-y-4">
+                <input type="hidden" id="patient-id">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Full Name</label>
+                    <input type="text" id="patient-name" required class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-brand-500">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Phone Number</label>
+                        <input type="text" id="patient-phone" required class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Age / Gender</label>
+                        <input type="text" id="patient-age-gender" placeholder="e.g. 34 / Male" required class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-brand-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Medical History / Allergies</label>
+                    <textarea id="patient-medical" rows="2" placeholder="e.g. Diabetes, Penicillin Allergy, High BP" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-brand-500"></textarea>
+                </div>
+                <div class="flex justify-end space-x-3 pt-2">
+                    <button type="button" onclick="closeModal('patient-modal')" class="px-4 py-2 border rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50">Cancel</button>
+                    <button type="submit" class="px-4 py-2 bg-brand-600 text-white rounded-lg text-sm font-medium hover:bg-brand-700">Save Patient</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Appointment Modal -->
+    <div id="appointment-modal" class="fixed inset-0 bg-slate-900/50 hidden backdrop-blur-sm flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-xl max-w-md w-full p-6 shadow-xl">
+            <div class="flex justify-between items-center mb-4">
+                <h3 id="appointment-modal-title" class="text-lg font-bold text-slate-800">Book Appointment</h3>
+                <button onclick="closeModal('appointment-modal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <form id="appointment-form" onsubmit="handleAppointmentSubmit(event)" class="space-y-4">
+                <input type="hidden" id="appointment-id">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Patient</label>
+                    <select id="appointment-patient" required class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-brand-500"></select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Assigned Dentist</label>
+                    <input type="text" id="appointment-dentist" value="Dr. Sarah Jenkins" required class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-brand-500">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Date</label>
+                        <input type="date" id="appointment-date" required class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Time</label>
+                        <input type="time" id="appointment-time" required class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-brand-500">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Treatment Type</label>
+                        <select id="appointment-treatment" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-brand-500">
+                            <option value="Checkup & Cleaning">Checkup & Cleaning</option>
+                            <option value="Root Canal">Root Canal</option>
+                            <option value="Tooth Filling">Tooth Filling</option>
+                            <option value="Extraction">Extraction</option>
+                            <option value="Braces Adjustment">Braces Adjustment</option>
+                            <option value="Teeth Whitening">Teeth Whitening</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Status</label>
+                        <select id="appointment-status" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-brand-500">
+                            <option value="Confirmed">Confirmed</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="flex justify-end space-x-3 pt-2">
+                    <button type="button" onclick="closeModal('appointment-modal')" class="px-4 py-2 border rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50">Cancel</button>
+                    <button type="submit" class="px-4 py-2 bg-brand-600 text-white rounded-lg text-sm font-medium hover:bg-brand-700">Save Appointment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Treatment & Billing Modal -->
+    <div id="treatment-modal" class="fixed inset-0 bg-slate-900/50 hidden backdrop-blur-sm flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-xl max-w-md w-full p-6 shadow-xl">
+            <div class="flex justify-between items-center mb-4">
+                <h3 id="treatment-modal-title" class="text-lg font-bold text-slate-800">Record Treatment & Invoice</h3>
+                <button onclick="closeModal('treatment-modal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <form id="treatment-form" onsubmit="handleTreatmentSubmit(event)" class="space-y-4">
+                <input type="hidden" id="treatment-id">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Patient</label>
+                    <select id="treatment-patient" required class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-brand-500"></select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Procedure / Treatment Name</label>
+                    <input type="text" id="treatment-name" required placeholder="e.g. Composite Filling - Tooth #14" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-brand-500">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Cost ($)</label>
+                        <input type="number" id="treatment-cost" step="0.01" required placeholder="150.00" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Payment Status</label>
+                        <select id="treatment-payment" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-brand-500">
+                            <option value="Paid">Paid</option>
+                            <option value="Pending">Pending</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Date</label>
+                    <input type="date" id="treatment-date" required class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-brand-500">
+                </div>
+                <div class="flex justify-end space-x-3 pt-2">
+                    <button type="button" onclick="closeModal('treatment-modal')" class="px-4 py-2 border rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50">Cancel</button>
+                    <button type="submit" class="px-4 py-2 bg-brand-600 text-white rounded-lg text-sm font-medium hover:bg-brand-700">Save Invoice</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // Data Store initialized with LocalStorage or sample data
+        let patients = JSON.parse(localStorage.getItem('dentcare_patients')) || [
+            { id: '1', name: 'Eleanor Vance', phone: '+1 555-0192', ageGender: '29 / Female', medical: 'No known allergies', lastVisit: '2026-10-10', odontogram: {} },
+            { id: '2', name: 'Robert Chen', phone: '+1 555-0143', ageGender: '42 / Male', medical: 'Hypertension', lastVisit: '2026-10-15', odontogram: {} }
+        ];
+
+        let appointments = JSON.parse(localStorage.getItem('dentcare_appointments')) || [
+            { id: '101', patientId: '1', dentist: 'Dr. Sarah Jenkins', date: new Date().toISOString().split('T')[0], time: '10:00', treatment: 'Checkup & Cleaning', status: 'Confirmed' },
+            { id: '102', patientId: '2', dentist: 'Dr. Sarah Jenkins', date: new Date().toISOString().split('T')[0], time: '14:30', treatment: 'Root Canal', status: 'Pending' }
+        ];
+
+        let treatments = JSON.parse(localStorage.getItem('dentcare_treatments')) || [
+            { id: '201', patientId: '1', name: 'Teeth Cleaning & Scaling', cost: 120.00, paymentStatus: 'Paid', date: '2026-10-10' },
+            { id: '202', patientId: '2', name: 'Root Canal Stage 1', cost: 450.00, paymentStatus: 'Pending', date: '2026-10-15' }
+        ];
+
+        let selectedToothNumber = null;
+
+        // Initialize App
+        window.onload = function() {
+            saveToStorage();
+            renderDashboard();
+            renderPatients();
+            renderAppointments();
+            renderTreatments();
+            buildOdontogramTeeth();
+            populatePatientDropdowns();
+            document.getElementById('today-date-badge').innerText = new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+        };
+
+        function saveToStorage() {
+            localStorage.setItem('dentcare_patients', JSON.stringify(patients));
+            localStorage.setItem('dentcare_appointments', JSON.stringify(appointments));
+            localStorage.setItem('dentcare_treatments', JSON.stringify(treatments));
+        }
+
+        // Tab Navigation
+        function switchTab(tabId) {
+            const tabs = ['dashboard', 'patients', 'appointments', 'odontogram', 'billing'];
+            tabs.forEach(t => {
+                document.getElementById(`tab-${t}`).classList.add('hidden');
+                document.getElementById(`nav-${t}`).classList.remove('bg-brand-600', 'text-white');
+                document.getElementById(`nav-${t}`).classList.add('text-slate-300');
+            });
+
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+            const activeNav = document.getElementById(`nav-${tabId}`);
+            activeNav.classList.add('bg-brand-600', 'text-white');
+            activeNav.classList.remove('text-slate-300');
+
+            // Titles
+            const titles = {
+                dashboard: ['Dashboard', "Overview of clinic status, today's schedule, and pending payments."],
+                patients: ['Patient Records', 'Manage patient details, medical histories, and view charts.'],
+                appointments: ['Appointments Schedule', 'Book, track, and re-schedule patient appointments.'],
+                odontogram: ['Dental Odontogram', 'Interactive tooth status visualizer and clinical charting.'],
+                billing: ['Treatments & Billing Tracker', 'Log completed dental treatments and track payment invoices.']
+            };
+            document.getElementById('page-title').innerText = titles[tabId][0];
+            document.getElementById('page-subtitle').innerText = titles[tabId][1];
+
+            if (tabId === 'odontogram') loadPatientOdontogram();
+        }
+
+        // Helper: Get Patient Name by ID
+        function getPatientName(id) {
+            const p = patients.find(item => item.id === id);
+            return p ? p.name : 'Unknown Patient';
+        }
+
+        // Render Dashboard Metrics and Schedules
+        function renderDashboard() {
+            document.getElementById('stat-patients').innerText = patients.length;
+            const todayStr = new Date().toISOString().split('T')[0];
+            const todayApps = appointments.filter(a => a.date === todayStr);
+            document.getElementById('stat-today-appointments').innerText = todayApps.length;
+
+            const pendingTotal = treatments.filter(t => t.paymentStatus === 'Pending').reduce((acc, t) => acc + Number(t.cost), 0);
+            const paidTotal = treatments.filter(t => t.paymentStatus === 'Paid').reduce((acc, t) => acc + Number(t.cost), 0);
+
+            document.getElementById('stat-pending-payments').innerText = `$${pendingTotal.toFixed(2)}`;
+            document.getElementById('stat-total-earnings').innerText = `$${paidTotal.toFixed(2)}`;
+
+            // Today list
+            const todayListContainer = document.getElementById('dashboard-today-list');
+            if (todayApps.length === 0) {
+                todayListContainer.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">No appointments scheduled for today.</p>`;
+            } else {
+                todayListContainer.innerHTML = todayApps.map(app => `
+                    <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-100">
+                        <div class="flex items-center space-x-3">
+                            <span class="text-xs font-bold text-brand-600 bg-brand-50 px-2 py-1 rounded">${app.time}</span>
+                            <div>
+                                <p class="text-sm font-semibold text-slate-800">${getPatientName(app.patientId)}</p>
+                                <p class="text-xs text-slate-500">${app.treatment}</p>
+                            </div>
+                        </div>
+                        <span class="text-xs px-2.5 py-1 rounded-full font-medium ${getStatusBadgeClass(app.status)}">${app.status}</span>
+                    </div>
+                `).join('');
+            }
+
+            // Recent Patients
+            const recentPatientsContainer = document.getElementById('dashboard-patients-list');
+            const recent = patients.slice(-3).reverse();
+            recentPatientsContainer.innerHTML = recent.map(p => `
+                <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-100">
+                    <div>
+                        <p class="text-sm font-semibold text-slate-800">${p.name}</p>
+                        <p class="text-xs text-slate-500">${p.phone} • Last Visit: ${p.lastVisit || 'N/A'}</p>
+                    </div>
+                    <button onclick="openPatientModal('${p.id}')" class="text-xs text-slate-400 hover:text-brand-600"><i class="fa-solid fa-pen"></i></button>
+                </div>
+            `).join('');
+        }
+
+        function getStatusBadgeClass(status) {
+            switch(status) {
+                case 'Confirmed': return 'bg-emerald-100 text-emerald-700';
+                case 'Pending': return 'bg-amber-100 text-amber-700';
+                case 'Completed': return 'bg-blue-100 text-blue-700';
+                case 'Cancelled': return 'bg-rose-100 text-rose-700';
+                default: return 'bg-slate-100 text-slate-700';
+            }
+        }
+
+        // Render Patients
+        function renderPatients() {
+            const query = document.getElementById('patient-search').value.toLowerCase();
+            const filtered = patients.filter(p => p.name.toLowerCase().includes(query) || p.phone.includes(query));
+            const tbody = document.getElementById('patients-table-body');
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-xs text-slate-400">No patients found.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(p => `
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="p-4 font-semibold text-slate-800">${p.name}</td>
+                    <td class="p-4 text-slate-600">${p.phone}</td>
+                    <td class="p-4 text-slate-600">${p.ageGender}</td>
+                    <td class="p-4 text-slate-600"><span class="bg-slate-100 px-2 py-1 rounded text-xs">${p.medical || 'None'}</span></td>
+                    <td class="p-4 text-slate-600">${p.lastVisit || 'N/A'}</td>
+                    <td class="p-4 text-right space-x-2">
+                        <button onclick="openPatientModal('${p.id}')" class="text-brand-600 hover:text-brand-800"><i class="fa-solid fa-pen"></i></button>
+                        <button onclick="deletePatient('${p.id}')" class="text-rose-500 hover:text-rose-700"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Render Appointments
+        function renderAppointments() {
+            const query = document.getElementById('appointment-search').value.toLowerCase();
+            const statusFilter = document.getElementById('appointment-status-filter').value;
+            
+            const filtered = appointments.filter(a => {
+                const pName = getPatientName(a.patientId).toLowerCase();
+                const matchesSearch = pName.includes(query);
+                const matchesStatus = statusFilter === 'All' || a.status === statusFilter;
+                return matchesSearch && matchesStatus;
+            });
+
+            const tbody = document.getElementById('appointments-table-body');
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-xs text-slate-400">No appointments found.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(a => `
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="p-4 font-semibold text-slate-800">${getPatientName(a.patientId)}</td>
+                    <td class="p-4 text-slate-600">${a.dentist}</td>
+                    <td class="p-4 text-slate-600">${a.date} at ${a.time}</td>
+                    <td class="p-4 text-slate-600">${a.treatment}</td>
+                    <td class="p-4"><span class="text-xs px-2.5 py-1 rounded-full font-medium ${getStatusBadgeClass(a.status)}">${a.status}</span></td>
+                    <td class="p-4 text-right space-x-2">
+                        <button onclick="openAppointmentModal('${a.id}')" class="text-brand-600 hover:text-brand-800"><i class="fa-solid fa-pen"></i></button>
+                        <button onclick="deleteAppointment('${a.id}')" class="text-rose-500 hover:text-rose-700"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Render Treatments & Billing
+        function renderTreatments() {
+            const query = document.getElementById('billing-search').value.toLowerCase();
+            const filtered = treatments.filter(t => getPatientName(t.patientId).toLowerCase().includes(query) || t.name.toLowerCase().includes(query));
+            const tbody = document.getElementById('treatments-table-body');
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-xs text-slate-400">No treatment bills found.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(t => `
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="p-4 font-semibold text-slate-800">${getPatientName(t.patientId)}</td>
+                    <td class="p-4 text-slate-600">${t.name}</td>
+                    <td class="p-4 text-slate-600">${t.date}</td>
+                    <td class="p-4 font-medium text-slate-800">$${Number(t.cost).toFixed(2)}</td>
+                    <td class="p-4">
+                        <span class="text-xs px-2.5 py-1 rounded-full font-medium ${t.paymentStatus === 'Paid' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${t.paymentStatus}</span>
+                    </td>
+                    <td class="p-4 text-right space-x-2">
+                        <button onclick="togglePaymentStatus('${t.id}')" class="text-xs bg-slate-100 border px-2 py-1 rounded hover:bg-slate-200">Toggle Paid</button>
+                        <button onclick="deleteTreatment('${t.id}')" class="text-rose-500 hover:text-rose-700"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Populate Dropdowns
+        function populatePatientDropdowns() {
+            const appSelect = document.getElementById('appointment-patient');
+            const treatSelect = document.getElementById('treatment-patient');
+            const odontoSelect = document.getElementById('odontogram-patient-select');
+
+            const optionsHTML = patients.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+            appSelect.innerHTML = optionsHTML;
+            treatSelect.innerHTML = optionsHTML;
+            odontoSelect.innerHTML = optionsHTML;
+        }
+
+        // Odontogram (Interactive Dental Chart)
+        function buildOdontogramTeeth() {
+            const upperContainer = document.getElementById('upper-teeth');
+            const lowerContainer = document.getElementById('lower-teeth');
+
+            upperContainer.innerHTML = '';
+            lowerContainer.innerHTML = '';
+
+            for (let i = 1; i <= 16; i++) {
+                upperContainer.appendChild(createToothButton(i));
+            }
+            for (let i = 17; i <= 32; i++) {
+                lowerContainer.appendChild(createToothButton(i));
+            }
+        }
+
+        function createToothButton(num) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.id = `tooth-btn-${num}`;
+            btn.className = 'tooth-btn flex flex-col items-center justify-center p-2 rounded-lg border border-slate-200 bg-white hover:border-brand-500 w-full max-w-[50px] shadow-sm';
+            btn.onclick = () => selectTooth(num);
+            btn.innerHTML = `
+                <i class="fa-solid fa-tooth text-slate-300 text-lg mb-1" id="tooth-icon-${num}"></i>
+                <span class="text-[10px] font-bold text-slate-600">${num}</span>
+            `;
+            return btn;
+        }
+
+        function loadPatientOdontogram() {
+            const patientId = document.getElementById('odontogram-patient-select').value;
+            const patient = patients.find(p => p.id === patientId);
+            if (!patient) return;
+
+            // Reset icon colors
+            for (let i = 1; i <= 32; i++) {
+                const icon = document.getElementById(`tooth-icon-${i}`);
+                icon.className = "fa-solid fa-tooth text-slate-300 text-lg mb-1";
+                
+                if (patient.odontogram && patient.odontogram[i]) {
+                    const status = patient.odontogram[i].status;
+                    if (status === 'Cavity') icon.className = "fa-solid fa-tooth text-rose-500 text-lg mb-1";
+                    else if (status === 'Filled') icon.className = "fa-solid fa-tooth text-brand-600 text-lg mb-1";
+                    else if (status === 'Crown') icon.className = "fa-solid fa-tooth text-amber-500 text-lg mb-1";
+                    else if (status === 'Missing') icon.className = "fa-solid fa-tooth text-slate-800 text-lg mb-1 opacity-20";
+                    else if (status === 'Root Canal') icon.className = "fa-solid fa-tooth text-purple-600 text-lg mb-1";
+                }
+            }
+
+            if (selectedToothNumber) selectTooth(selectedToothNumber);
+        }
+
+        function selectTooth(num) {
+            selectedToothNumber = num;
+            document.getElementById('tooth-details-box').classList.remove('hidden');
+            document.getElementById('selected-tooth-title').innerText = `Tooth #${num} Status & Notes`;
+
+            const patientId = document.getElementById('odontogram-patient-select').value;
+            const patient = patients.find(p => p.id === patientId);
+            
+            const record = (patient.odontogram && patient.odontogram[num]) ? patient.odontogram[num] : { status: 'Healthy', notes: '' };
+            
+            document.getElementById('tooth-condition').value = record.status;
+            document.getElementById('tooth-notes').value = record.notes;
+            document.getElementById('selected-tooth-status').innerText = record.status;
+        }
+
+        function saveToothDetails() {
+            if (!selectedToothNumber) return;
+            const patientId = document.getElementById('odontogram-patient-select').value;
+            const patient = patients.find(p => p.id === patientId);
+
+            if (!patient.odontogram) patient.odontogram = {};
+
+            patient.odontogram[selectedToothNumber] = {
+                status: document.getElementById('tooth-condition').value,
+                notes: document.getElementById('tooth-notes').value
+            };
+
+            saveToStorage();
+            loadPatientOdontogram();
+            alert(`Saved details for Tooth #${selectedToothNumber}`);
+        }
+
+        // Modal Handlers & Submit Forms
+        function openPatientModal(id = null) {
+            document.getElementById('patient-modal').classList.remove('hidden');
+            if (id) {
+                const p = patients.find(item => item.id === id);
+                document.getElementById('patient-modal-title').innerText = 'Edit Patient';
+                document.getElementById('patient-id').value = p.id;
+                document.getElementById('patient-name').value = p.name;
+                document.getElementById('patient-phone').value = p.phone;
+                document.getElementById('patient-age-gender').value = p.ageGender;
+                document.getElementById('patient-medical').value = p.medical;
+            } else {
+                document.getElementById('patient-modal-title').innerText = 'Add New Patient';
+                document.getElementById('patient-form').reset();
+                document.getElementById('patient-id').value = '';
+            }
+        }
+
+        function handlePatientSubmit(e) {
+            e.preventDefault();
+            const id = document.getElementById('patient-id').value;
+            const name = document.getElementById('patient-name').value;
+            const phone = document.getElementById('patient-phone').value;
+            const ageGender = document.getElementById('patient-age-gender').value;
+            const medical = document.getElementById('patient-medical').value;
+
+            if (id) {
+                const idx = patients.findIndex(p => p.id === id);
+                patients[idx] = { ...patients[idx], name, phone, ageGender, medical };
+            } else {
+                patients.push({
+                    id: Date.now().toString(),
+                    name, phone, ageGender, medical,
+                    lastVisit: new Date().toISOString().split('T')[0],
+                    odontogram: {}
+                });
+            }
+
+            saveToStorage();
+            renderPatients();
+            renderDashboard();
+            populatePatientDropdowns();
+            closeModal('patient-modal');
+        }
+
+        function deletePatient(id) {
+            if (confirm('Are you sure you want to delete this patient record?')) {
+                patients = patients.filter(p => p.id !== id);
+                saveToStorage();
+                renderPatients();
+                renderDashboard();
+                populatePatientDropdowns();
+            }
+        }
+
+        function openAppointmentModal(id = null) {
+            populatePatientDropdowns();
+            document.getElementById('appointment-modal').classList.remove('hidden');
+            if (id) {
+                const app = appointments.find(a => a.id === id);
+                document.getElementById('appointment-modal-title').innerText = 'Edit Appointment';
+                document.getElementById('appointment-id').value = app.id;
+                document.getElementById('appointment-patient').value = app.patientId;
+                document.getElementById('appointment-dentist').value = app.dentist;
+                document.getElementById('appointment-date').value = app.date;
+                document.getElementById('appointment-time').value = app.time;
+                document.getElementById('appointment-treatment').value = app.treatment;
+                document.getElementById('appointment-status').value = app.status;
+            } else {
+                document.getElementById('appointment-modal-title').innerText = 'Book Appointment';
+                document.getElementById('appointment-form').reset();
+                document.getElementById('appointment-id').value = '';
+                document.getElementById('appointment-date').value = new Date().toISOString().split('T')[0];
+            }
+        }
+
+        function handleAppointmentSubmit(e) {
+            e.preventDefault();
+            const id = document.getElementById('appointment-id').value;
+            const patientId = document.getElementById('appointment-patient').value;
+            const dentist = document.getElementById('appointment-dentist').value;
+            const date = document.getElementById('appointment-date').value;
+            const time = document.getElementById('appointment-time').value;
+            const treatment = document.getElementById('appointment-treatment').value;
+            const status = document.getElementById('appointment-status').value;
+
+            if (id) {
+                const idx = appointments.findIndex(a => a.id === id);
+                appointments[idx] = { id, patientId, dentist, date, time, treatment, status };
+            } else {
+                appointments.push({ id: Date.now().toString(), patientId, dentist, date, time, treatment, status });
+            }
+
+            saveToStorage();
+            renderAppointments();
+            renderDashboard();
+            closeModal('appointment-modal');
+        }
+
+        function deleteAppointment(id) {
+            if (confirm('Delete this appointment?')) {
+                appointments = appointments.filter(a => a.id !== id);
+                saveToStorage();
+                renderAppointments();
+                renderDashboard();
+            }
+        }
+
+        function openTreatmentModal() {
+            populatePatientDropdowns();
+            document.getElementById('treatment-modal').classList.remove('hidden');
+            document.getElementById('treatment-form').reset();
+            document.getElementById('treatment-date').value = new Date().toISOString().split('T')[0];
+        }
+
+        function handleTreatmentSubmit(e) {
+            e.preventDefault();
+            const patientId = document.getElementById('treatment-patient').value;
+            const name = document.getElementById('treatment-name').value;
+            const cost = parseFloat(document.getElementById('treatment-cost').value);
+            const paymentStatus = document.getElementById('treatment-payment').value;
+            const date = document.getElementById('treatment-date').value;
+
+            treatments.push({ id: Date.now().toString(), patientId, name, cost, paymentStatus, date });
+
+            saveToStorage();
+            renderTreatments();
+            renderDashboard();
+            closeModal('treatment-modal');
+        }
+
+        function togglePaymentStatus(id) {
+            const idx = treatments.findIndex(t => t.id === id);
+            if (idx !== -1) {
+                treatments[idx].paymentStatus = treatments[idx].paymentStatus === 'Paid' ? 'Pending' : 'Paid';
+                saveToStorage();
+                renderTreatments();
+                renderDashboard();
+            }
+        }
+
+        function deleteTreatment(id) {
+            if (confirm('Delete this invoice record?')) {
+                treatments = treatments.filter(t => t.id !== id);
+                saveToStorage();
+                renderTreatments();
+                renderDashboard();
+            }
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
